@@ -402,6 +402,11 @@
         <target state="translated">Açık dönüş türü olmadan, anonim yöntemlerde AsyncMethodBuilder özniteliğine izin verilmez.</target>
         <note />
       </trans-unit>
+      <trans-unit id="ERR_GotoInGuard">
+        <source>A 'goto' statement is not permitted in the 'else' body of a 'guard' statement</source>
+        <target state="new">A 'goto' statement is not permitted in the 'else' body of a 'guard' statement</target>
+        <note />
+      </trans-unit>
       <trans-unit id="ERR_RecordPrintMembersRefStructProperty">
         <source>Record member '{0}' must be declared explicitly because property '{1}' has type '{2}', which is a ref struct or a type parameter allowing ref structs that cannot be printed automatically unless it overrides ToString.</source>
         <target state="new">Record member '{0}' must be declared explicitly because property '{1}' has type '{2}', which is a ref struct or a type parameter allowing ref structs that cannot be printed automatically unless it overrides ToString.</target>
@@ -3105,6 +3110,11 @@
       <trans-unit id="IDS_FeatureGlobalUsing">
         <source>global using directive</source>
         <target state="translated">genel using yönergesi</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="IDS_FeatureGuardStatement">
+        <source>guard statements</source>
+        <target state="new">guard statements</target>
         <note />
       </trans-unit>
       <trans-unit id="IDS_FeatureImplicitIndexerInitializer">

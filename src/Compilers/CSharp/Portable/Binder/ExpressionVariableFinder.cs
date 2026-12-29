@@ -43,6 +43,7 @@ namespace Microsoft.CodeAnalysis.CSharp
                 case SyntaxKind.YieldReturnStatement:
                 case SyntaxKind.ExpressionStatement:
                 case SyntaxKind.LockStatement:
+                case SyntaxKind.GuardStatement:
                 case SyntaxKind.IfStatement:
                 case SyntaxKind.SwitchStatement:
                 case SyntaxKind.VariableDeclarator:
@@ -198,6 +199,11 @@ namespace Microsoft.CodeAnalysis.CSharp
         public override void VisitLockStatement(LockStatementSyntax node)
         {
             VisitNodeToBind(node.Expression);
+        }
+
+        public override void VisitGuardStatement(GuardStatementSyntax node)
+        {
+            VisitNodeToBind(node.Condition);
         }
 
         public override void VisitIfStatement(IfStatementSyntax node)

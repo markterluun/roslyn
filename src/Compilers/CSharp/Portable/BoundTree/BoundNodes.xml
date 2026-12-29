@@ -1254,6 +1254,11 @@
     <Field Name="LengthBasedStringSwitchDataOpt" Type="LengthBasedStringSwitchData?" />
   </Node>
 
+  <Node Name="BoundGuardStatement" Base="BoundStatement" DoesNotSurvive="LocalRewriting">
+    <Field Name="Condition" Type="BoundExpression"/>
+    <Field Name="ElseStatement" Type="BoundStatement"/>
+  </Node>
+
   <Node Name="BoundIfStatement" Base="BoundStatement" DoesNotSurvive="LocalRewriting">
     <Field Name="Condition" Type="BoundExpression"/>
     <Field Name="Consequence" Type="BoundStatement"/>

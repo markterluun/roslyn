@@ -827,6 +827,12 @@ namespace Microsoft.CodeAnalysis.CSharp
             }
         }
 
+        public override void VisitGuardStatement(GuardStatementSyntax node)
+        {
+            Visit(node.Condition, _enclosing);
+            VisitPossibleEmbeddedStatement(node.Statement, _enclosing);
+        }
+
         public override void VisitIfStatement(IfStatementSyntax node)
         {
             Binder enclosing = _enclosing;
@@ -1061,6 +1067,7 @@ namespace Microsoft.CodeAnalysis.CSharp
 
                 case SyntaxKind.ExpressionStatement:
                 case SyntaxKind.LockStatement:
+                case SyntaxKind.GuardStatement:
                 case SyntaxKind.IfStatement:
                 case SyntaxKind.YieldReturnStatement:
                 case SyntaxKind.ReturnStatement:

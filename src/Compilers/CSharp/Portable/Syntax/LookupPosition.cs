@@ -339,6 +339,8 @@ namespace Microsoft.CodeAnalysis.CSharp.Syntax
                 case SyntaxKind.GotoCaseStatement:
                 case SyntaxKind.GotoStatement:
                     return ((GotoStatementSyntax)statement).GotoKeyword;
+                case SyntaxKind.GuardStatement:
+                    return ((GuardStatementSyntax)statement).GuardKeyword;
                 case SyntaxKind.IfStatement:
                     return ((IfStatementSyntax)statement).IfKeyword;
                 case SyntaxKind.LabeledStatement:
@@ -402,6 +404,8 @@ namespace Microsoft.CodeAnalysis.CSharp.Syntax
                 case SyntaxKind.GotoCaseStatement:
                 case SyntaxKind.GotoStatement:
                     return ((GotoStatementSyntax)statement).SemicolonToken;
+                case SyntaxKind.GuardStatement:
+                    return GetFirstExcludedToken(((GuardStatementSyntax)statement).Statement);
                 case SyntaxKind.IfStatement:
                     return GetFirstExcludedIfStatementToken((IfStatementSyntax)statement);
                 case SyntaxKind.LabeledStatement:

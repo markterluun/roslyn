@@ -417,6 +417,13 @@ namespace Microsoft.CodeAnalysis.CSharp
             _localScopeDepth = originalDepth;
         }
 
+        public override BoundNode? VisitGuardStatement(BoundGuardStatement node)
+        {
+            Visit(node.Condition);
+            VisitPossibleEmbeddedStatement(node.ElseStatement);
+            return null;
+        }
+
         public override BoundNode? VisitIfStatement(BoundIfStatement node)
         {
             var originalDepth = _localScopeDepth;

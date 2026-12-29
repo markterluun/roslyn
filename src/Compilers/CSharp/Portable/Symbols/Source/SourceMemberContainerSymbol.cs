@@ -6099,6 +6099,7 @@ namespace Microsoft.CodeAnalysis.CSharp.Symbols
                                         break;
 
                                     case SyntaxKind.ExpressionStatement:
+                                    case SyntaxKind.GuardStatement:
                                     case SyntaxKind.IfStatement:
                                     case SyntaxKind.YieldReturnStatement:
                                     case SyntaxKind.ReturnStatement:

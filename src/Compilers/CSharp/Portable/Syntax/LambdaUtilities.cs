@@ -409,6 +409,7 @@ namespace Microsoft.CodeAnalysis.CSharp
                 case SyntaxKind.ExpressionStatement:
                 case SyntaxKind.FixedStatement:
                 case SyntaxKind.GotoCaseStatement:
+                case SyntaxKind.GuardStatement:
                 case SyntaxKind.IfStatement:
                 case SyntaxKind.LockStatement:
                 case SyntaxKind.ReturnStatement:

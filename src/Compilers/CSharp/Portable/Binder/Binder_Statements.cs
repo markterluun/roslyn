@@ -72,6 +72,9 @@ namespace Microsoft.CodeAnalysis.CSharp
                 case SyntaxKind.ExpressionStatement:
                     result = BindExpressionStatement((ExpressionStatementSyntax)node, diagnostics);
                     break;
+                case SyntaxKind.GuardStatement:
+                    result = BindGuardStatement((GuardStatementSyntax)node, diagnostics);
+                    break;
                 case SyntaxKind.IfStatement:
                     result = BindIfStatement((IfStatementSyntax)node, diagnostics);
                     break;
@@ -331,6 +334,7 @@ namespace Microsoft.CodeAnalysis.CSharp
 
                 case SyntaxKind.ExpressionStatement:
                 case SyntaxKind.LockStatement:
+                case SyntaxKind.GuardStatement:
                 case SyntaxKind.IfStatement:
                 case SyntaxKind.YieldReturnStatement:
                 case SyntaxKind.ReturnStatement:
@@ -509,6 +513,16 @@ namespace Microsoft.CodeAnalysis.CSharp
 
         private BoundStatement BindGoto(GotoStatementSyntax node, BindingDiagnosticBag diagnostics)
         {
+            // The restriction is lexical, including nested functions, and independent of the jump target.
+            for (SyntaxNode current = node; current.Parent != null; current = current.Parent)
+            {
+                if (current.Parent is GuardStatementSyntax guard && guard.Statement == current)
+                {
+                    diagnostics.Add(ErrorCode.ERR_GotoInGuard, node.GotoKeyword.GetLocation());
+                    break;
+                }
+            }
+
             switch (node.Kind())
             {
                 case SyntaxKind.GotoStatement:
@@ -2578,6 +2592,14 @@ namespace Microsoft.CodeAnalysis.CSharp
         }
 
 #nullable enable
+        private BoundGuardStatement BindGuardStatement(GuardStatementSyntax node, BindingDiagnosticBag diagnostics)
+        {
+            MessageID.IDS_FeatureGuardStatement.CheckFeatureAvailability(diagnostics, node, node.GuardKeyword.GetLocation());
+            return new BoundGuardStatement(node,
+                BindBooleanExpression(node.Condition, diagnostics),
+                BindPossibleEmbeddedStatement(node.Statement, diagnostics));
+        }
+
         private BoundStatement BindIfStatement(IfStatementSyntax node, BindingDiagnosticBag diagnostics)
         {
             return bindIfStatement(this, node, diagnostics);
