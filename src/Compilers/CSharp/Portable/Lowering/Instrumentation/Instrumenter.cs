@@ -189,6 +189,12 @@ namespace Microsoft.CodeAnalysis.CSharp
             return rewrittenCondition;
         }
 
+        public virtual BoundStatement InstrumentGuardStatementConditionalGoto(BoundGuardStatement original, BoundStatement rewritten)
+            => InstrumentStatement(original, rewritten);
+
+        public virtual BoundExpression InstrumentGuardStatementCondition(BoundGuardStatement original, BoundExpression rewrittenCondition, SyntheticBoundNodeFactory factory)
+            => rewrittenCondition;
+
         public virtual BoundStatement InstrumentIfStatementConditionalGoto(BoundIfStatement original, BoundStatement rewritten)
         {
             Debug.Assert(original.Syntax.Kind() == SyntaxKind.IfStatement);

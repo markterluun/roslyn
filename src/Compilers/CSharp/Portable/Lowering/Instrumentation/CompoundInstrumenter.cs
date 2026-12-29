@@ -131,6 +131,12 @@ namespace Microsoft.CodeAnalysis.CSharp
             return Previous.InstrumentForStatementCondition(original, rewrittenCondition, factory);
         }
 
+        public override BoundStatement InstrumentGuardStatementConditionalGoto(BoundGuardStatement original, BoundStatement rewritten)
+            => Previous.InstrumentGuardStatementConditionalGoto(original, rewritten);
+
+        public override BoundExpression InstrumentGuardStatementCondition(BoundGuardStatement original, BoundExpression rewrittenCondition, SyntheticBoundNodeFactory factory)
+            => Previous.InstrumentGuardStatementCondition(original, rewrittenCondition, factory);
+
         public override BoundStatement InstrumentIfStatementConditionalGoto(BoundIfStatement original, BoundStatement rewritten)
         {
             return Previous.InstrumentIfStatementConditionalGoto(original, rewritten);

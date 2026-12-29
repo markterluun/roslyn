@@ -355,6 +355,19 @@ namespace Microsoft.CodeAnalysis.CSharp
             return AddConditionSequencePoint(base.InstrumentForStatementCondition(original, rewrittenCondition, factory), original.Syntax, factory);
         }
 
+        public override BoundStatement InstrumentGuardStatementConditionalGoto(BoundGuardStatement original, BoundStatement rewritten)
+        {
+            var syntax = (GuardStatementSyntax)original.Syntax;
+            return new BoundSequencePointWithSpan(
+                syntax,
+                base.InstrumentGuardStatementConditionalGoto(original, rewritten),
+                TextSpan.FromBounds(syntax.GuardKeyword.SpanStart, syntax.CloseParenToken.Span.End),
+                original.HasErrors);
+        }
+
+        public override BoundExpression InstrumentGuardStatementCondition(BoundGuardStatement original, BoundExpression rewrittenCondition, SyntheticBoundNodeFactory factory)
+            => AddConditionSequencePoint(base.InstrumentGuardStatementCondition(original, rewrittenCondition, factory), original.Syntax, factory);
+
         public override BoundStatement InstrumentIfStatementConditionalGoto(BoundIfStatement original, BoundStatement rewritten)
         {
             var syntax = (IfStatementSyntax)original.Syntax;

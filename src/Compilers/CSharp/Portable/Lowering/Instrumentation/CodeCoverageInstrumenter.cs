@@ -371,6 +371,9 @@ namespace Microsoft.CodeAnalysis.CSharp
             return AddDynamicAnalysis(original, base.InstrumentForEachStatementDeconstructionVariablesDeclaration(original, iterationVarDecl));
         }
 
+        public override BoundStatement InstrumentGuardStatementConditionalGoto(BoundGuardStatement original, BoundStatement rewritten)
+            => AddDynamicAnalysis(original, base.InstrumentGuardStatementConditionalGoto(original, rewritten));
+
         public override BoundStatement InstrumentIfStatementConditionalGoto(BoundIfStatement original, BoundStatement rewritten)
         {
             return AddDynamicAnalysis(original, base.InstrumentIfStatementConditionalGoto(original, rewritten));
@@ -526,6 +529,9 @@ namespace Microsoft.CodeAnalysis.CSharp
 
             switch (statement.Kind)
             {
+                case BoundKind.GuardStatement:
+                    syntaxForSpan = ((BoundGuardStatement)statement).Condition.Syntax;
+                    break;
                 case BoundKind.IfStatement:
                     syntaxForSpan = ((BoundIfStatement)statement).Condition.Syntax;
                     break;
