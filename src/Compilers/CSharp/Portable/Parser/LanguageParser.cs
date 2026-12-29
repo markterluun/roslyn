@@ -8431,6 +8431,18 @@ done:
 
         private StatementSyntax TryParseStatementStartingWithIdentifier(SyntaxList<AttributeListSyntax> attributes, bool isGlobal)
         {
+            if (this.CurrentToken.ContextualKind == SyntaxKind.GuardKeyword && IsGuardStatement())
+            {
+                return _syntaxFactory.GuardStatement(
+                    attributes,
+                    EatContextualToken(SyntaxKind.GuardKeyword),
+                    EatToken(SyntaxKind.OpenParenToken),
+                    ParseExpressionForParenthesizedConstruct(),
+                    EatToken(SyntaxKind.CloseParenToken),
+                    EatToken(SyntaxKind.ElseKeyword),
+                    ParseEmbeddedStatement());
+            }
+
             if (this.CurrentToken.ContextualKind == SyntaxKind.AwaitKeyword &&
                 this.PeekToken(1).Kind == SyntaxKind.ForEachKeyword)
             {
@@ -8462,6 +8474,34 @@ done:
             }
 
             return null;
+        }
+
+        private bool IsGuardStatement()
+        {
+            // Until the matching ')' is followed by 'else', guard(...) can be an ordinary invocation.
+            if (PeekToken(1).Kind != SyntaxKind.OpenParenToken)
+            {
+                return false;
+            }
+
+            int depth = 1;
+            for (int i = 2; ; i++)
+            {
+                switch (PeekToken(i).Kind)
+                {
+                    case SyntaxKind.OpenParenToken:
+                        depth++;
+                        break;
+                    case SyntaxKind.CloseParenToken:
+                        if (--depth == 0)
+                        {
+                            return PeekToken(i + 1).Kind == SyntaxKind.ElseKeyword;
+                        }
+                        break;
+                    case SyntaxKind.EndOfFileToken:
+                        return false;
+                }
+            }
         }
 
         private StatementSyntax ParseStatementStartingWithUsing(SyntaxList<AttributeListSyntax> attributes)

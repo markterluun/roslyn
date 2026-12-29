@@ -2777,6 +2777,31 @@
     </Field>
     <Field Name="Statement" Type="StatementSyntax"/>
   </Node>
+  <Node Name="GuardStatementSyntax" Base="StatementSyntax">
+    <Kind Name="GuardStatement"/>
+    <Field Name="AttributeLists" Type="SyntaxList&lt;AttributeListSyntax&gt;" Override="true"/>
+    <Field Name="GuardKeyword" Type="SyntaxToken">
+      <Kind Name="GuardKeyword"/>
+    </Field>
+    <Field Name="OpenParenToken" Type="SyntaxToken">
+      <Kind Name="OpenParenToken"/>
+    </Field>
+    <Field Name="Condition" Type="ExpressionSyntax"/>
+    <Field Name="CloseParenToken" Type="SyntaxToken">
+      <Kind Name="CloseParenToken"/>
+    </Field>
+    <Field Name="ElseKeyword" Type="SyntaxToken">
+      <Kind Name="ElseKeyword"/>
+    </Field>
+    <Field Name="Statement" Type="StatementSyntax">
+      <PropertyComment>
+        <summary>Gets the statement executed when the condition is not met.</summary>
+      </PropertyComment>
+    </Field>
+    <TypeComment>
+      <summary>Represents a guard statement.</summary>
+    </TypeComment>
+  </Node>
   <Node Name="IfStatementSyntax" Base="StatementSyntax">
     <Kind Name="IfStatement"/>
     <Field Name="AttributeLists" Type="SyntaxList&lt;AttributeListSyntax&gt;" Override="true"/>

@@ -473,6 +473,7 @@ statement
   | fixed_statement
   | for_statement
   | goto_statement
+  | guard_statement
   | if_statement
   | labeled_statement
   | local_declaration_statement
@@ -535,6 +536,10 @@ for_statement
 
 goto_statement
   : attribute_list* 'goto' ('case' | 'default')? expression? ';'
+  ;
+
+guard_statement
+  : attribute_list* 'guard' '(' expression ')' 'else' statement
   ;
 
 if_statement

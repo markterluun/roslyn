@@ -431,6 +431,9 @@ public partial class CSharpSyntaxVisitor<TResult>
     /// <summary>Called when the visitor visits a LockStatementSyntax node.</summary>
     public virtual TResult? VisitLockStatement(LockStatementSyntax node) => this.DefaultVisit(node);
 
+    /// <summary>Called when the visitor visits a GuardStatementSyntax node.</summary>
+    public virtual TResult? VisitGuardStatement(GuardStatementSyntax node) => this.DefaultVisit(node);
+
     /// <summary>Called when the visitor visits a IfStatementSyntax node.</summary>
     public virtual TResult? VisitIfStatement(IfStatementSyntax node) => this.DefaultVisit(node);
 
@@ -1185,6 +1188,9 @@ public partial class CSharpSyntaxVisitor
     /// <summary>Called when the visitor visits a LockStatementSyntax node.</summary>
     public virtual void VisitLockStatement(LockStatementSyntax node) => this.DefaultVisit(node);
 
+    /// <summary>Called when the visitor visits a GuardStatementSyntax node.</summary>
+    public virtual void VisitGuardStatement(GuardStatementSyntax node) => this.DefaultVisit(node);
+
     /// <summary>Called when the visitor visits a IfStatementSyntax node.</summary>
     public virtual void VisitIfStatement(IfStatementSyntax node) => this.DefaultVisit(node);
 
@@ -1938,6 +1944,9 @@ public partial class CSharpSyntaxRewriter : CSharpSyntaxVisitor<SyntaxNode?>
 
     public override SyntaxNode? VisitLockStatement(LockStatementSyntax node)
         => node.Update(VisitList(node.AttributeLists), VisitToken(node.LockKeyword), VisitToken(node.OpenParenToken), (ExpressionSyntax?)Visit(node.Expression) ?? throw new ArgumentNullException("expression"), VisitToken(node.CloseParenToken), (StatementSyntax?)Visit(node.Statement) ?? throw new ArgumentNullException("statement"));
+
+    public override SyntaxNode? VisitGuardStatement(GuardStatementSyntax node)
+        => node.Update(VisitList(node.AttributeLists), VisitToken(node.GuardKeyword), VisitToken(node.OpenParenToken), (ExpressionSyntax?)Visit(node.Condition) ?? throw new ArgumentNullException("condition"), VisitToken(node.CloseParenToken), VisitToken(node.ElseKeyword), (StatementSyntax?)Visit(node.Statement) ?? throw new ArgumentNullException("statement"));
 
     public override SyntaxNode? VisitIfStatement(IfStatementSyntax node)
         => node.Update(VisitList(node.AttributeLists), VisitToken(node.IfKeyword), VisitToken(node.OpenParenToken), (ExpressionSyntax?)Visit(node.Condition) ?? throw new ArgumentNullException("condition"), VisitToken(node.CloseParenToken), (StatementSyntax?)Visit(node.Statement) ?? throw new ArgumentNullException("statement"), (ElseClauseSyntax?)Visit(node.Else));
@@ -4584,6 +4593,26 @@ public static partial class SyntaxFactory
     /// <summary>Creates a new LockStatementSyntax instance.</summary>
     public static LockStatementSyntax LockStatement(ExpressionSyntax expression, StatementSyntax statement)
         => SyntaxFactory.LockStatement(default, SyntaxFactory.Token(SyntaxKind.LockKeyword), SyntaxFactory.Token(SyntaxKind.OpenParenToken), expression, SyntaxFactory.Token(SyntaxKind.CloseParenToken), statement);
+
+    /// <summary>Creates a new GuardStatementSyntax instance.</summary>
+    public static GuardStatementSyntax GuardStatement(SyntaxList<AttributeListSyntax> attributeLists, SyntaxToken guardKeyword, SyntaxToken openParenToken, ExpressionSyntax condition, SyntaxToken closeParenToken, SyntaxToken elseKeyword, StatementSyntax statement)
+    {
+        if (guardKeyword.Kind() != SyntaxKind.GuardKeyword) throw new ArgumentException(nameof(guardKeyword));
+        if (openParenToken.Kind() != SyntaxKind.OpenParenToken) throw new ArgumentException(nameof(openParenToken));
+        if (condition == null) throw new ArgumentNullException(nameof(condition));
+        if (closeParenToken.Kind() != SyntaxKind.CloseParenToken) throw new ArgumentException(nameof(closeParenToken));
+        if (elseKeyword.Kind() != SyntaxKind.ElseKeyword) throw new ArgumentException(nameof(elseKeyword));
+        if (statement == null) throw new ArgumentNullException(nameof(statement));
+        return (GuardStatementSyntax)Syntax.InternalSyntax.SyntaxFactory.GuardStatement(attributeLists.Node.ToGreenList<Syntax.InternalSyntax.AttributeListSyntax>(), (Syntax.InternalSyntax.SyntaxToken)guardKeyword.Node!, (Syntax.InternalSyntax.SyntaxToken)openParenToken.Node!, (Syntax.InternalSyntax.ExpressionSyntax)condition.Green, (Syntax.InternalSyntax.SyntaxToken)closeParenToken.Node!, (Syntax.InternalSyntax.SyntaxToken)elseKeyword.Node!, (Syntax.InternalSyntax.StatementSyntax)statement.Green).CreateRed();
+    }
+
+    /// <summary>Creates a new GuardStatementSyntax instance.</summary>
+    public static GuardStatementSyntax GuardStatement(SyntaxList<AttributeListSyntax> attributeLists, ExpressionSyntax condition, StatementSyntax statement)
+        => SyntaxFactory.GuardStatement(attributeLists, SyntaxFactory.Token(SyntaxKind.GuardKeyword), SyntaxFactory.Token(SyntaxKind.OpenParenToken), condition, SyntaxFactory.Token(SyntaxKind.CloseParenToken), SyntaxFactory.Token(SyntaxKind.ElseKeyword), statement);
+
+    /// <summary>Creates a new GuardStatementSyntax instance.</summary>
+    public static GuardStatementSyntax GuardStatement(ExpressionSyntax condition, StatementSyntax statement)
+        => SyntaxFactory.GuardStatement(default, SyntaxFactory.Token(SyntaxKind.GuardKeyword), SyntaxFactory.Token(SyntaxKind.OpenParenToken), condition, SyntaxFactory.Token(SyntaxKind.CloseParenToken), SyntaxFactory.Token(SyntaxKind.ElseKeyword), statement);
 
     /// <summary>Creates a new IfStatementSyntax instance.</summary>
     public static IfStatementSyntax IfStatement(SyntaxList<AttributeListSyntax> attributeLists, SyntaxToken ifKeyword, SyntaxToken openParenToken, ExpressionSyntax condition, SyntaxToken closeParenToken, StatementSyntax statement, ElseClauseSyntax? @else)

@@ -433,6 +433,8 @@ namespace Microsoft.CodeAnalysis.CSharp
         /// <summary>Represents <see langword="safe"/>.</summary>
         [Experimental("RSEXPERIMENTAL006", UrlFormat = "https://github.com/dotnet/roslyn/issues/82789")]
         SafeKeyword = 8454,
+        /// <summary>Represents <see langword="guard"/>.</summary>
+        GuardKeyword = 8455,
 
         // when adding a contextual keyword following functions must be adapted:
         // <see cref="SyntaxFacts.GetContextualKeywordKinds()"/>
@@ -790,6 +792,7 @@ namespace Microsoft.CodeAnalysis.CSharp
 
         // statements that didn't fit above
         LocalFunctionStatement = 8830,
+        GuardStatement = 8831,
 
         // declarations
         CompilationUnit = 8840,

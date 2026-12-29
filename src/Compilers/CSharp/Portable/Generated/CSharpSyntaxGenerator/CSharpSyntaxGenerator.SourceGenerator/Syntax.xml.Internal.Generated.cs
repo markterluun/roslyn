@@ -13558,6 +13558,138 @@ internal sealed partial class LockStatementSyntax : StatementSyntax
         => new LockStatementSyntax(this.Kind, this.attributeLists, this.lockKeyword, this.openParenToken, this.expression, this.closeParenToken, this.statement, GetDiagnostics(), annotations);
 }
 
+/// <summary>Represents a guard statement.</summary>
+internal sealed partial class GuardStatementSyntax : StatementSyntax
+{
+    internal readonly GreenNode? attributeLists;
+    internal readonly SyntaxToken guardKeyword;
+    internal readonly SyntaxToken openParenToken;
+    internal readonly ExpressionSyntax condition;
+    internal readonly SyntaxToken closeParenToken;
+    internal readonly SyntaxToken elseKeyword;
+    internal readonly StatementSyntax statement;
+
+    internal GuardStatementSyntax(SyntaxKind kind, GreenNode? attributeLists, SyntaxToken guardKeyword, SyntaxToken openParenToken, ExpressionSyntax condition, SyntaxToken closeParenToken, SyntaxToken elseKeyword, StatementSyntax statement, DiagnosticInfo[]? diagnostics, SyntaxAnnotation[]? annotations)
+      : base(kind, diagnostics, annotations)
+    {
+        this.SlotCount = 7;
+        if (attributeLists != null)
+        {
+            this.AdjustFlagsAndWidth(attributeLists);
+            this.attributeLists = attributeLists;
+        }
+        this.AdjustFlagsAndWidth(guardKeyword);
+        this.guardKeyword = guardKeyword;
+        this.AdjustFlagsAndWidth(openParenToken);
+        this.openParenToken = openParenToken;
+        this.AdjustFlagsAndWidth(condition);
+        this.condition = condition;
+        this.AdjustFlagsAndWidth(closeParenToken);
+        this.closeParenToken = closeParenToken;
+        this.AdjustFlagsAndWidth(elseKeyword);
+        this.elseKeyword = elseKeyword;
+        this.AdjustFlagsAndWidth(statement);
+        this.statement = statement;
+    }
+
+    internal GuardStatementSyntax(SyntaxKind kind, GreenNode? attributeLists, SyntaxToken guardKeyword, SyntaxToken openParenToken, ExpressionSyntax condition, SyntaxToken closeParenToken, SyntaxToken elseKeyword, StatementSyntax statement, SyntaxFactoryContext context)
+      : base(kind)
+    {
+        this.SetFactoryContext(context);
+        this.SlotCount = 7;
+        if (attributeLists != null)
+        {
+            this.AdjustFlagsAndWidth(attributeLists);
+            this.attributeLists = attributeLists;
+        }
+        this.AdjustFlagsAndWidth(guardKeyword);
+        this.guardKeyword = guardKeyword;
+        this.AdjustFlagsAndWidth(openParenToken);
+        this.openParenToken = openParenToken;
+        this.AdjustFlagsAndWidth(condition);
+        this.condition = condition;
+        this.AdjustFlagsAndWidth(closeParenToken);
+        this.closeParenToken = closeParenToken;
+        this.AdjustFlagsAndWidth(elseKeyword);
+        this.elseKeyword = elseKeyword;
+        this.AdjustFlagsAndWidth(statement);
+        this.statement = statement;
+    }
+
+    internal GuardStatementSyntax(SyntaxKind kind, GreenNode? attributeLists, SyntaxToken guardKeyword, SyntaxToken openParenToken, ExpressionSyntax condition, SyntaxToken closeParenToken, SyntaxToken elseKeyword, StatementSyntax statement)
+      : base(kind)
+    {
+        this.SlotCount = 7;
+        if (attributeLists != null)
+        {
+            this.AdjustFlagsAndWidth(attributeLists);
+            this.attributeLists = attributeLists;
+        }
+        this.AdjustFlagsAndWidth(guardKeyword);
+        this.guardKeyword = guardKeyword;
+        this.AdjustFlagsAndWidth(openParenToken);
+        this.openParenToken = openParenToken;
+        this.AdjustFlagsAndWidth(condition);
+        this.condition = condition;
+        this.AdjustFlagsAndWidth(closeParenToken);
+        this.closeParenToken = closeParenToken;
+        this.AdjustFlagsAndWidth(elseKeyword);
+        this.elseKeyword = elseKeyword;
+        this.AdjustFlagsAndWidth(statement);
+        this.statement = statement;
+    }
+
+    public override CoreSyntax.SyntaxList<AttributeListSyntax> AttributeLists => new CoreSyntax.SyntaxList<AttributeListSyntax>(this.attributeLists);
+    public SyntaxToken GuardKeyword => this.guardKeyword;
+    public SyntaxToken OpenParenToken => this.openParenToken;
+    public ExpressionSyntax Condition => this.condition;
+    public SyntaxToken CloseParenToken => this.closeParenToken;
+    public SyntaxToken ElseKeyword => this.elseKeyword;
+    /// <summary>Gets the statement executed when the condition is not met.</summary>
+    public StatementSyntax Statement => this.statement;
+
+    internal override GreenNode? GetSlot(int index)
+        => index switch
+        {
+            0 => this.attributeLists,
+            1 => this.guardKeyword,
+            2 => this.openParenToken,
+            3 => this.condition,
+            4 => this.closeParenToken,
+            5 => this.elseKeyword,
+            6 => this.statement,
+            _ => null,
+        };
+
+    internal override SyntaxNode CreateRed(SyntaxNode? parent, int position) => new CSharp.Syntax.GuardStatementSyntax(this, parent, position);
+
+    public override void Accept(CSharpSyntaxVisitor visitor) => visitor.VisitGuardStatement(this);
+    public override TResult Accept<TResult>(CSharpSyntaxVisitor<TResult> visitor) => visitor.VisitGuardStatement(this);
+
+    public GuardStatementSyntax Update(CoreSyntax.SyntaxList<AttributeListSyntax> attributeLists, SyntaxToken guardKeyword, SyntaxToken openParenToken, ExpressionSyntax condition, SyntaxToken closeParenToken, SyntaxToken elseKeyword, StatementSyntax statement)
+    {
+        if (attributeLists != this.AttributeLists || guardKeyword != this.GuardKeyword || openParenToken != this.OpenParenToken || condition != this.Condition || closeParenToken != this.CloseParenToken || elseKeyword != this.ElseKeyword || statement != this.Statement)
+        {
+            var newNode = SyntaxFactory.GuardStatement(attributeLists, guardKeyword, openParenToken, condition, closeParenToken, elseKeyword, statement);
+            var diags = GetDiagnostics();
+            if (diags?.Length > 0)
+                newNode = newNode.WithDiagnosticsGreen(diags);
+            var annotations = GetAnnotations();
+            if (annotations?.Length > 0)
+                newNode = newNode.WithAnnotationsGreen(annotations);
+            return newNode;
+        }
+
+        return this;
+    }
+
+    internal override GreenNode SetDiagnostics(DiagnosticInfo[]? diagnostics)
+        => new GuardStatementSyntax(this.Kind, this.attributeLists, this.guardKeyword, this.openParenToken, this.condition, this.closeParenToken, this.elseKeyword, this.statement, diagnostics, GetAnnotations());
+
+    internal override GreenNode SetAnnotations(SyntaxAnnotation[]? annotations)
+        => new GuardStatementSyntax(this.Kind, this.attributeLists, this.guardKeyword, this.openParenToken, this.condition, this.closeParenToken, this.elseKeyword, this.statement, GetDiagnostics(), annotations);
+}
+
 /// <summary>
 /// Represents an if statement syntax.
 /// </summary>
@@ -27560,6 +27692,7 @@ internal partial class CSharpSyntaxVisitor<TResult>
     public virtual TResult VisitCheckedStatement(CheckedStatementSyntax node) => this.DefaultVisit(node);
     public virtual TResult VisitUnsafeStatement(UnsafeStatementSyntax node) => this.DefaultVisit(node);
     public virtual TResult VisitLockStatement(LockStatementSyntax node) => this.DefaultVisit(node);
+    public virtual TResult VisitGuardStatement(GuardStatementSyntax node) => this.DefaultVisit(node);
     public virtual TResult VisitIfStatement(IfStatementSyntax node) => this.DefaultVisit(node);
     public virtual TResult VisitElseClause(ElseClauseSyntax node) => this.DefaultVisit(node);
     public virtual TResult VisitSwitchStatement(SwitchStatementSyntax node) => this.DefaultVisit(node);
@@ -27814,6 +27947,7 @@ internal partial class CSharpSyntaxVisitor
     public virtual void VisitCheckedStatement(CheckedStatementSyntax node) => this.DefaultVisit(node);
     public virtual void VisitUnsafeStatement(UnsafeStatementSyntax node) => this.DefaultVisit(node);
     public virtual void VisitLockStatement(LockStatementSyntax node) => this.DefaultVisit(node);
+    public virtual void VisitGuardStatement(GuardStatementSyntax node) => this.DefaultVisit(node);
     public virtual void VisitIfStatement(IfStatementSyntax node) => this.DefaultVisit(node);
     public virtual void VisitElseClause(ElseClauseSyntax node) => this.DefaultVisit(node);
     public virtual void VisitSwitchStatement(SwitchStatementSyntax node) => this.DefaultVisit(node);
@@ -28343,6 +28477,9 @@ internal partial class CSharpSyntaxRewriter : CSharpSyntaxVisitor<CSharpSyntaxNo
 
     public override CSharpSyntaxNode VisitLockStatement(LockStatementSyntax node)
         => node.Update(VisitList(node.AttributeLists), (SyntaxToken)Visit(node.LockKeyword), (SyntaxToken)Visit(node.OpenParenToken), (ExpressionSyntax)Visit(node.Expression), (SyntaxToken)Visit(node.CloseParenToken), (StatementSyntax)Visit(node.Statement));
+
+    public override CSharpSyntaxNode VisitGuardStatement(GuardStatementSyntax node)
+        => node.Update(VisitList(node.AttributeLists), (SyntaxToken)Visit(node.GuardKeyword), (SyntaxToken)Visit(node.OpenParenToken), (ExpressionSyntax)Visit(node.Condition), (SyntaxToken)Visit(node.CloseParenToken), (SyntaxToken)Visit(node.ElseKeyword), (StatementSyntax)Visit(node.Statement));
 
     public override CSharpSyntaxNode VisitIfStatement(IfStatementSyntax node)
         => node.Update(VisitList(node.AttributeLists), (SyntaxToken)Visit(node.IfKeyword), (SyntaxToken)Visit(node.OpenParenToken), (ExpressionSyntax)Visit(node.Condition), (SyntaxToken)Visit(node.CloseParenToken), (StatementSyntax)Visit(node.Statement), (ElseClauseSyntax)Visit(node.Else));
@@ -31653,6 +31790,24 @@ internal partial class ContextAwareSyntax
 #endif
 
         return new LockStatementSyntax(SyntaxKind.LockStatement, attributeLists.Node, lockKeyword, openParenToken, expression, closeParenToken, statement, this.context);
+    }
+
+    public GuardStatementSyntax GuardStatement(CoreSyntax.SyntaxList<AttributeListSyntax> attributeLists, SyntaxToken guardKeyword, SyntaxToken openParenToken, ExpressionSyntax condition, SyntaxToken closeParenToken, SyntaxToken elseKeyword, StatementSyntax statement)
+    {
+#if DEBUG
+        if (guardKeyword == null) throw new ArgumentNullException(nameof(guardKeyword));
+        if (guardKeyword.Kind != SyntaxKind.GuardKeyword) throw new ArgumentException(nameof(guardKeyword));
+        if (openParenToken == null) throw new ArgumentNullException(nameof(openParenToken));
+        if (openParenToken.Kind != SyntaxKind.OpenParenToken) throw new ArgumentException(nameof(openParenToken));
+        if (condition == null) throw new ArgumentNullException(nameof(condition));
+        if (closeParenToken == null) throw new ArgumentNullException(nameof(closeParenToken));
+        if (closeParenToken.Kind != SyntaxKind.CloseParenToken) throw new ArgumentException(nameof(closeParenToken));
+        if (elseKeyword == null) throw new ArgumentNullException(nameof(elseKeyword));
+        if (elseKeyword.Kind != SyntaxKind.ElseKeyword) throw new ArgumentException(nameof(elseKeyword));
+        if (statement == null) throw new ArgumentNullException(nameof(statement));
+#endif
+
+        return new GuardStatementSyntax(SyntaxKind.GuardStatement, attributeLists.Node, guardKeyword, openParenToken, condition, closeParenToken, elseKeyword, statement, this.context);
     }
 
     public IfStatementSyntax IfStatement(CoreSyntax.SyntaxList<AttributeListSyntax> attributeLists, SyntaxToken ifKeyword, SyntaxToken openParenToken, ExpressionSyntax condition, SyntaxToken closeParenToken, StatementSyntax statement, ElseClauseSyntax? @else)
@@ -37077,6 +37232,24 @@ internal static partial class SyntaxFactory
 #endif
 
         return new LockStatementSyntax(SyntaxKind.LockStatement, attributeLists.Node, lockKeyword, openParenToken, expression, closeParenToken, statement);
+    }
+
+    public static GuardStatementSyntax GuardStatement(CoreSyntax.SyntaxList<AttributeListSyntax> attributeLists, SyntaxToken guardKeyword, SyntaxToken openParenToken, ExpressionSyntax condition, SyntaxToken closeParenToken, SyntaxToken elseKeyword, StatementSyntax statement)
+    {
+#if DEBUG
+        if (guardKeyword == null) throw new ArgumentNullException(nameof(guardKeyword));
+        if (guardKeyword.Kind != SyntaxKind.GuardKeyword) throw new ArgumentException(nameof(guardKeyword));
+        if (openParenToken == null) throw new ArgumentNullException(nameof(openParenToken));
+        if (openParenToken.Kind != SyntaxKind.OpenParenToken) throw new ArgumentException(nameof(openParenToken));
+        if (condition == null) throw new ArgumentNullException(nameof(condition));
+        if (closeParenToken == null) throw new ArgumentNullException(nameof(closeParenToken));
+        if (closeParenToken.Kind != SyntaxKind.CloseParenToken) throw new ArgumentException(nameof(closeParenToken));
+        if (elseKeyword == null) throw new ArgumentNullException(nameof(elseKeyword));
+        if (elseKeyword.Kind != SyntaxKind.ElseKeyword) throw new ArgumentException(nameof(elseKeyword));
+        if (statement == null) throw new ArgumentNullException(nameof(statement));
+#endif
+
+        return new GuardStatementSyntax(SyntaxKind.GuardStatement, attributeLists.Node, guardKeyword, openParenToken, condition, closeParenToken, elseKeyword, statement);
     }
 
     public static IfStatementSyntax IfStatement(CoreSyntax.SyntaxList<AttributeListSyntax> attributeLists, SyntaxToken ifKeyword, SyntaxToken openParenToken, ExpressionSyntax condition, SyntaxToken closeParenToken, StatementSyntax statement, ElseClauseSyntax? @else)

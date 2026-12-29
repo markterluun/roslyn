@@ -424,6 +424,9 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
         private static Syntax.InternalSyntax.LockStatementSyntax GenerateLockStatement()
             => InternalSyntaxFactory.LockStatement(new Microsoft.CodeAnalysis.Syntax.InternalSyntax.SyntaxList<Syntax.InternalSyntax.AttributeListSyntax>(), InternalSyntaxFactory.Token(SyntaxKind.LockKeyword), InternalSyntaxFactory.Token(SyntaxKind.OpenParenToken), GenerateIdentifierName(), InternalSyntaxFactory.Token(SyntaxKind.CloseParenToken), GenerateBlock());
 
+        private static Syntax.InternalSyntax.GuardStatementSyntax GenerateGuardStatement()
+            => InternalSyntaxFactory.GuardStatement(new Microsoft.CodeAnalysis.Syntax.InternalSyntax.SyntaxList<Syntax.InternalSyntax.AttributeListSyntax>(), InternalSyntaxFactory.Token(SyntaxKind.GuardKeyword), InternalSyntaxFactory.Token(SyntaxKind.OpenParenToken), GenerateIdentifierName(), InternalSyntaxFactory.Token(SyntaxKind.CloseParenToken), InternalSyntaxFactory.Token(SyntaxKind.ElseKeyword), GenerateBlock());
+
         private static Syntax.InternalSyntax.IfStatementSyntax GenerateIfStatement()
             => InternalSyntaxFactory.IfStatement(new Microsoft.CodeAnalysis.Syntax.InternalSyntax.SyntaxList<Syntax.InternalSyntax.AttributeListSyntax>(), InternalSyntaxFactory.Token(SyntaxKind.IfKeyword), InternalSyntaxFactory.Token(SyntaxKind.OpenParenToken), GenerateIdentifierName(), InternalSyntaxFactory.Token(SyntaxKind.CloseParenToken), GenerateBlock(), null);
 
@@ -2441,6 +2444,22 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
             Assert.Equal(SyntaxKind.OpenParenToken, node.OpenParenToken.Kind);
             Assert.NotNull(node.Expression);
             Assert.Equal(SyntaxKind.CloseParenToken, node.CloseParenToken.Kind);
+            Assert.NotNull(node.Statement);
+
+            AttachAndCheckDiagnostics(node);
+        }
+
+        [Fact]
+        public void TestGuardStatementFactoryAndProperties()
+        {
+            var node = GenerateGuardStatement();
+
+            Assert.Equal(default, node.AttributeLists);
+            Assert.Equal(SyntaxKind.GuardKeyword, node.GuardKeyword.Kind);
+            Assert.Equal(SyntaxKind.OpenParenToken, node.OpenParenToken.Kind);
+            Assert.NotNull(node.Condition);
+            Assert.Equal(SyntaxKind.CloseParenToken, node.CloseParenToken.Kind);
+            Assert.Equal(SyntaxKind.ElseKeyword, node.ElseKeyword.Kind);
             Assert.NotNull(node.Statement);
 
             AttachAndCheckDiagnostics(node);
@@ -7579,6 +7598,32 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
         }
 
         [Fact]
+        public void TestGuardStatementTokenDeleteRewriter()
+        {
+            var oldNode = GenerateGuardStatement();
+            var rewriter = new TokenDeleteRewriter();
+            var newNode = rewriter.Visit(oldNode);
+
+            if(!oldNode.IsMissing)
+            {
+                Assert.NotEqual(oldNode, newNode);
+            }
+
+            Assert.NotNull(newNode);
+            Assert.True(newNode.IsMissing, "No tokens => missing");
+        }
+
+        [Fact]
+        public void TestGuardStatementIdentityRewriter()
+        {
+            var oldNode = GenerateGuardStatement();
+            var rewriter = new IdentityRewriter();
+            var newNode = rewriter.Visit(oldNode);
+
+            Assert.Same(oldNode, newNode);
+        }
+
+        [Fact]
         public void TestIfStatementTokenDeleteRewriter()
         {
             var oldNode = GenerateIfStatement();
@@ -10909,6 +10954,9 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
         private static LockStatementSyntax GenerateLockStatement()
             => SyntaxFactory.LockStatement(new SyntaxList<AttributeListSyntax>(), SyntaxFactory.Token(SyntaxKind.LockKeyword), SyntaxFactory.Token(SyntaxKind.OpenParenToken), GenerateIdentifierName(), SyntaxFactory.Token(SyntaxKind.CloseParenToken), GenerateBlock());
 
+        private static GuardStatementSyntax GenerateGuardStatement()
+            => SyntaxFactory.GuardStatement(new SyntaxList<AttributeListSyntax>(), SyntaxFactory.Token(SyntaxKind.GuardKeyword), SyntaxFactory.Token(SyntaxKind.OpenParenToken), GenerateIdentifierName(), SyntaxFactory.Token(SyntaxKind.CloseParenToken), SyntaxFactory.Token(SyntaxKind.ElseKeyword), GenerateBlock());
+
         private static IfStatementSyntax GenerateIfStatement()
             => SyntaxFactory.IfStatement(new SyntaxList<AttributeListSyntax>(), SyntaxFactory.Token(SyntaxKind.IfKeyword), SyntaxFactory.Token(SyntaxKind.OpenParenToken), GenerateIdentifierName(), SyntaxFactory.Token(SyntaxKind.CloseParenToken), GenerateBlock(), default(ElseClauseSyntax));
 
@@ -13065,6 +13113,23 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
             Assert.Equal(SyntaxKind.CloseParenToken, node.CloseParenToken.Kind());
             Assert.NotNull(node.Statement);
             var newNode = node.WithAttributeLists(node.AttributeLists).WithLockKeyword(node.LockKeyword).WithOpenParenToken(node.OpenParenToken).WithExpression(node.Expression).WithCloseParenToken(node.CloseParenToken).WithStatement(node.Statement);
+            Assert.Equal(node, newNode);
+            AssertTokenPropertiesAreChildren(node);
+        }
+
+        [Fact]
+        public void TestGuardStatementFactoryAndProperties()
+        {
+            var node = GenerateGuardStatement();
+
+            Assert.Equal(default, node.AttributeLists);
+            Assert.Equal(SyntaxKind.GuardKeyword, node.GuardKeyword.Kind());
+            Assert.Equal(SyntaxKind.OpenParenToken, node.OpenParenToken.Kind());
+            Assert.NotNull(node.Condition);
+            Assert.Equal(SyntaxKind.CloseParenToken, node.CloseParenToken.Kind());
+            Assert.Equal(SyntaxKind.ElseKeyword, node.ElseKeyword.Kind());
+            Assert.NotNull(node.Statement);
+            var newNode = node.WithAttributeLists(node.AttributeLists).WithGuardKeyword(node.GuardKeyword).WithOpenParenToken(node.OpenParenToken).WithCondition(node.Condition).WithCloseParenToken(node.CloseParenToken).WithElseKeyword(node.ElseKeyword).WithStatement(node.Statement);
             Assert.Equal(node, newNode);
             AssertTokenPropertiesAreChildren(node);
         }
@@ -18328,6 +18393,32 @@ namespace Microsoft.CodeAnalysis.CSharp.UnitTests
         public void TestLockStatementIdentityRewriter()
         {
             var oldNode = GenerateLockStatement();
+            var rewriter = new IdentityRewriter();
+            var newNode = rewriter.Visit(oldNode);
+
+            Assert.Same(oldNode, newNode);
+        }
+
+        [Fact]
+        public void TestGuardStatementTokenDeleteRewriter()
+        {
+            var oldNode = GenerateGuardStatement();
+            var rewriter = new TokenDeleteRewriter();
+            var newNode = rewriter.Visit(oldNode);
+
+            if(!oldNode.IsMissing)
+            {
+                Assert.NotEqual(oldNode, newNode);
+            }
+
+            Assert.NotNull(newNode);
+            Assert.True(newNode.IsMissing, "No tokens => missing");
+        }
+
+        [Fact]
+        public void TestGuardStatementIdentityRewriter()
+        {
+            var oldNode = GenerateGuardStatement();
             var rewriter = new IdentityRewriter();
             var newNode = rewriter.Visit(oldNode);
 
