@@ -2612,6 +2612,7 @@ namespace Microsoft.CodeAnalysis.CSharp
                 or ErrorCode.WRN_DeprecatedFeatureFlag
                 or ErrorCode.ERR_UnionCaseOptionalOrDefaultValueAttributes
                 or ErrorCode.ERR_UnionCaseForbiddenAttribute
+                or ErrorCode.ERR_GuardFallThrough
                 or ErrorCode.ERR_GotoInGuard
                     => false,
             };

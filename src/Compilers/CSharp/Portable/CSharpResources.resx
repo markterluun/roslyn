@@ -8151,6 +8151,9 @@ To remove the warning, you can use /reference instead (set the Embed Interop Typ
   <data name="IDS_FeatureGuardStatement" xml:space="preserve">
     <value>guard statements</value>
   </data>
+  <data name="ERR_GuardFallThrough" xml:space="preserve">
+    <value>Control cannot fall through the 'else' body of a 'guard' statement</value>
+  </data>
   <data name="ERR_GotoInGuard" xml:space="preserve">
     <value>A 'goto' statement is not permitted in the 'else' body of a 'guard' statement</value>
   </data>

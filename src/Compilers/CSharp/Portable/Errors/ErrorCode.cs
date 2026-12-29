@@ -2520,6 +2520,7 @@ namespace Microsoft.CodeAnalysis.CSharp
         ERR_UnionCaseOptionalOrDefaultValueAttributes = 9405,
         ERR_UnionCaseForbiddenAttribute = 9406,
         ERR_RecordPrintMembersRefStructProperty = 9407,
+        ERR_GuardFallThrough = 9408,
         ERR_GotoInGuard = 9409,
 
         // Note: you will need to do the following after adding errors:

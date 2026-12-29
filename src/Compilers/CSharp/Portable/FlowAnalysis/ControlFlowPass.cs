@@ -9,6 +9,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using Microsoft.CodeAnalysis.CSharp.Symbols;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.PooledObjects;
 
 namespace Microsoft.CodeAnalysis.CSharp
@@ -387,6 +388,61 @@ namespace Microsoft.CodeAnalysis.CSharp
             return base.VisitContinueStatement(node);
         }
 #nullable disable
+
+        protected override void VisitGuardElseStatement(BoundGuardStatement node)
+        {
+            bool reachable = State.Alive;
+            base.VisitGuardElseStatement(node);
+
+            var syntax = (GuardStatementSyntax)node.Syntax;
+            if (TrackingRegions || syntax.Statement.IsMissing)
+            {
+                return;
+            }
+
+            // Reuse ordinary reachability unless we need to assume entry or recover an unresolved jump.
+            // The hypothetical pass must not contribute branches or warnings to the enclosing method.
+            bool fallsThrough = reachable && !node.ElseStatement.HasErrors
+                ? State.Alive
+                : GuardBodyFlowPass.CanFallThrough(compilation, CurrentSymbol, node.ElseStatement);
+            if (fallsThrough)
+            {
+                Diagnostics.Add(ErrorCode.ERR_GuardFallThrough, syntax.ElseKeyword.GetLocation());
+            }
+        }
+
+        private sealed class GuardBodyFlowPass(CSharpCompilation compilation, Symbol member, BoundStatement body)
+            : ControlFlowPass(compilation, member, body)
+        {
+            internal static bool CanFallThrough(CSharpCompilation compilation, Symbol member, BoundStatement body)
+            {
+                var walker = new GuardBodyFlowPass(compilation, member, body);
+                try
+                {
+                    bool badRegion = false;
+                    return walker.Analyze(ref badRegion, diagnostics: null);
+                }
+                finally
+                {
+                    walker.Free();
+                }
+            }
+
+            // Nested guards are validated by the enclosing method's ordinary pass.
+            protected override void VisitGuardElseStatement(BoundGuardStatement node)
+                => VisitStatement(node.ElseStatement);
+
+            public override BoundNode VisitBadStatement(BoundBadStatement node)
+            {
+                var result = base.VisitBadStatement(node);
+                if (node.Syntax is GotoStatementSyntax or BreakStatementSyntax or ContinueStatementSyntax)
+                {
+                    SetUnreachable();
+                }
+
+                return result;
+            }
+        }
 
         protected override void VisitSwitchSection(BoundSwitchSection node, bool isLastSection)
         {

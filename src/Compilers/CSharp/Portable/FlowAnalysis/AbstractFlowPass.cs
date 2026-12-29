@@ -1778,12 +1778,15 @@ namespace Microsoft.CodeAnalysis.CSharp
         {
         }
 
-        public override BoundNode VisitGuardStatement(BoundGuardStatement node)
+        protected virtual void VisitGuardElseStatement(BoundGuardStatement node)
+            => VisitStatement(node.ElseStatement);
+
+        public sealed override BoundNode VisitGuardStatement(BoundGuardStatement node)
         {
             VisitCondition(node.Condition);
             var trueState = StateWhenTrue;
             SetState(StateWhenFalse);
-            VisitStatement(node.ElseStatement);
+            VisitGuardElseStatement(node);
             Join(ref State, ref trueState);
             return null;
         }
