@@ -170,6 +170,8 @@ namespace Microsoft.CodeAnalysis.Operations
                     return CreateBoundGotoStatementOperation((BoundGotoStatement)boundNode);
                 case BoundKind.NoOpStatement:
                     return CreateBoundNoOpStatementOperation((BoundNoOpStatement)boundNode);
+                case BoundKind.GuardStatement:
+                    return CreateBoundGuardStatementOperation((BoundGuardStatement)boundNode);
                 case BoundKind.IfStatement:
                     return CreateBoundIfStatementOperation((BoundIfStatement)boundNode);
                 case BoundKind.WhileStatement:
@@ -1882,6 +1884,14 @@ namespace Microsoft.CodeAnalysis.Operations
             SyntaxNode syntax = boundNoOpStatement.Syntax;
             bool isImplicit = boundNoOpStatement.WasCompilerGenerated;
             return new EmptyOperation(_semanticModel, syntax, isImplicit);
+        }
+
+        private IConditionalOperation CreateBoundGuardStatementOperation(BoundGuardStatement node)
+        {
+            // The success path continues in the enclosing block, but IConditionalOperation requires a true arm.
+            var whenTrue = new BlockOperation([], [], _semanticModel, node.Syntax, isImplicit: true);
+            return new ConditionalOperation(Create(node.Condition), whenTrue, Create(node.ElseStatement),
+                isRef: false, _semanticModel, node.Syntax, type: null, constantValue: null, node.WasCompilerGenerated);
         }
 
         private IConditionalOperation CreateBoundIfStatementOperation(BoundIfStatement boundIfStatement)
