@@ -50,6 +50,9 @@ internal sealed class NewLineUserSettingFormattingRule : BaseFormattingRule
 
         switch (parentKind.GetValueOrDefault())
         {
+#if !OLDER_ROSLYN
+            case SyntaxKind.GuardStatement:
+#endif
             case SyntaxKind.IfStatement:
             case SyntaxKind.ElseClause:
             case SyntaxKind.WhileStatement:

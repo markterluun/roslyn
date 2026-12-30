@@ -21,6 +21,15 @@ namespace Microsoft.VisualStudio.LanguageServices.CSharp.UnitTests.Debugging;
 [Trait(Traits.Feature, Traits.Features.DebuggingBreakpoints)]
 public sealed class BreakpointSpansTests
 {
+    [Theory]
+    [InlineData("[|gu$$ard (b)|] else return;")]
+    [InlineData("[|guard (b$$)|] else { return; }")]
+    [InlineData("guard (b) el$$se [|return;|]")]
+    [InlineData("guard (b) else { [|ret$$urn;|] }")]
+    [InlineData("[|gu$$ard(b);|]")]
+    public void GuardStatement(string statement)
+        => TestSpan("class C { void M() { " + statement + " } }");
+
     #region Helpers 
 
     private static void TestSpan(string markup, ParseOptions options = null)

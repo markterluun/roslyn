@@ -19,6 +19,14 @@ namespace Microsoft.CodeAnalysis.Editor.CSharp.UnitTests.Classification;
 
 public sealed partial class SyntacticClassifierTests : AbstractCSharpClassifierTests
 {
+    [Theory, CombinatorialData]
+    public Task GuardStatementAndCall(TestHost testHost)
+        => TestInMethodAsync("int guard; guard (b) else return; guard(b);", testHost,
+            Keyword("int"), Local("guard"), Punctuation.Semicolon,
+            ControlKeyword("guard"), Punctuation.OpenParen, Identifier("b"), Punctuation.CloseParen,
+            ControlKeyword("else"), ControlKeyword("return"), Punctuation.Semicolon,
+            Identifier("guard"), Punctuation.OpenParen, Identifier("b"), Punctuation.CloseParen, Punctuation.Semicolon);
+
     protected override async Task<ImmutableArray<ClassifiedSpan>> GetClassificationSpansAsync(string code, ImmutableArray<TextSpan> spans, ParseOptions? options, TestHost testHost)
     {
         using var workspace = CreateWorkspace(code, options, testHost);

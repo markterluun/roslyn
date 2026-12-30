@@ -722,6 +722,12 @@ internal static class BreakpointSpans
                 var lockStatement = (LockStatementSyntax)statement;
                 return CreateSpan(lockStatement, lockStatement.CloseParenToken);
 
+            case SyntaxKind.GuardStatement:
+                var guard = (GuardStatementSyntax)statement;
+                return position >= guard.ElseKeyword.SpanStart
+                    ? TryCreateSpanForNode(guard.Statement, position)
+                    : TextSpan.FromBounds(guard.GuardKeyword.SpanStart, guard.CloseParenToken.Span.End);
+
             case SyntaxKind.IfStatement:
                 // Note: if the user was in the body of the 'if' or the 'else', then we would have
                 // hit its nested statement on the way up.  This means we must be on the "if(expr)"

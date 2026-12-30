@@ -305,6 +305,7 @@ namespace My
             var yield = 0;
             where = yield = 0;
 
+            guard (i != -1) else return;
             if (i &gt; 0)
             {
                 return;

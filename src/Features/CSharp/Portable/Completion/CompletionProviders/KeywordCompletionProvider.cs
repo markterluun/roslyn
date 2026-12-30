@@ -79,6 +79,7 @@ internal sealed class KeywordCompletionProvider() : AbstractKeywordCompletionPro
         new GlobalKeywordRecommender(),
         new GotoKeywordRecommender(),
         new GroupKeywordRecommender(),
+        new GuardKeywordRecommender(),
         new HiddenKeywordRecommender(),
         new IfKeywordRecommender(),
         new ImplicitKeywordRecommender(),

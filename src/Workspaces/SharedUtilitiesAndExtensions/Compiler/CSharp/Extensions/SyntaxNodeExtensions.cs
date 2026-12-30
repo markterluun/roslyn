@@ -120,6 +120,9 @@ internal static partial class SyntaxNodeExtensions
                FixedStatementSyntax or
                CommonForEachStatementSyntax or
                ForStatementSyntax or
+#if !OLDER_ROSLYN
+               GuardStatementSyntax or
+#endif
                IfStatementSyntax or
                LabeledStatementSyntax or
                LockStatementSyntax or
@@ -135,6 +138,9 @@ internal static partial class SyntaxNodeExtensions
             FixedStatementSyntax n => n.Statement,
             CommonForEachStatementSyntax n => n.Statement,
             ForStatementSyntax n => n.Statement,
+#if !OLDER_ROSLYN
+            GuardStatementSyntax n => n.Statement,
+#endif
             IfStatementSyntax n => n.Statement,
             LabeledStatementSyntax n => n.Statement,
             LockStatementSyntax n => n.Statement,

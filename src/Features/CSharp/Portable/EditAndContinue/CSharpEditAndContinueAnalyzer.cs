@@ -787,6 +787,9 @@ internal sealed class CSharpEditAndContinueAnalyzer() : AbstractEditAndContinueA
                 // only check the expression, edits in the body and the variable declaration are allowed:
                 return AreEquivalentActiveStatements((CommonForEachStatementSyntax)oldStatement, (CommonForEachStatementSyntax)newStatement);
 
+            case SyntaxKind.GuardStatement:
+                return AreEquivalentIgnoringLambdaBodies(((GuardStatementSyntax)oldStatement).Condition, ((GuardStatementSyntax)newStatement).Condition);
+
             case SyntaxKind.IfStatement:
                 // only check the condition, edits in the body are allowed:
                 return AreEquivalentActiveStatements((IfStatementSyntax)oldStatement, (IfStatementSyntax)newStatement);
@@ -1789,6 +1792,10 @@ internal sealed class CSharpEditAndContinueAnalyzer() : AbstractEditAndContinueA
             case SyntaxKind.FinallyClause:
                 return ((FinallyClauseSyntax)node).FinallyKeyword.Span;
 
+            case SyntaxKind.GuardStatement:
+                var guard = (GuardStatementSyntax)node;
+                return TextSpan.FromBounds(guard.GuardKeyword.SpanStart, guard.CloseParenToken.Span.End);
+
             case SyntaxKind.IfStatement:
                 var ifStatement = (IfStatementSyntax)node;
                 return TextSpan.FromBounds(ifStatement.IfKeyword.SpanStart, ifStatement.CloseParenToken.Span.End);
@@ -2758,6 +2765,7 @@ internal sealed class CSharpEditAndContinueAnalyzer() : AbstractEditAndContinueA
             {
                 case SyntaxKind.ForStatement:
                 case SyntaxKind.ForEachStatement:
+                case SyntaxKind.GuardStatement:
                 case SyntaxKind.IfStatement:
                 case SyntaxKind.WhileStatement:
                 case SyntaxKind.DoStatement:

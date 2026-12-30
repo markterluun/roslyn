@@ -1781,6 +1781,13 @@ public sealed class StatementEditingTests : EditingTestBase
     #region If Statement
 
     [Fact]
+    public void GuardStatement_TestExpression_Update()
+    {
+        var edits = GetMethodEdits("var x = 1; guard (x == 1) else { return; }", "var x = 1; guard (x == 2) else { return; }");
+        edits.VerifyEdits("Update [guard (x == 1) else { return; }]@13 -> [guard (x == 2) else { return; }]@13");
+    }
+
+    [Fact]
     public void IfStatement_TestExpression_Update()
     {
         var src1 = "var x = 1; if (x == 1) { x++; }";

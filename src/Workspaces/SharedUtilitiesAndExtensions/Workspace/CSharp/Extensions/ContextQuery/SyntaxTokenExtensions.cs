@@ -171,6 +171,10 @@ internal static partial class SyntaxTokenExtensions
                     or SyntaxKind.FixedStatement;
 
             case SyntaxKind.ElseKeyword:
+#if !OLDER_ROSLYN
+                if (token.Parent is GuardStatementSyntax)
+                    return true;
+#endif
                 return token.Parent.IsKind(SyntaxKind.ElseClause);
 
             case SyntaxKind.CloseBracketToken:

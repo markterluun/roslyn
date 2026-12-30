@@ -299,6 +299,9 @@ internal static class FormattingHelpers
 
         return statement switch
         {
+#if !OLDER_ROSLYN
+            GuardStatementSyntax guardStatement => guardStatement.CloseParenToken.Equals(token),
+#endif
             IfStatementSyntax ifStatement => ifStatement.CloseParenToken.Equals(token),
             SwitchStatementSyntax switchStatement => switchStatement.CloseParenToken.Equals(token),
             WhileStatementSyntax whileStatement => whileStatement.CloseParenToken.Equals(token),

@@ -152,6 +152,9 @@ internal sealed class SpacingFormattingRule : BaseFormattingRule
         // For Spacing b/n control flow keyword and paren. Parent check not needed.
         if (currentKind == SyntaxKind.OpenParenToken &&
             (previousKind == SyntaxKind.IfKeyword || previousKind == SyntaxKind.WhileKeyword || previousKind == SyntaxKind.SwitchKeyword ||
+#if !OLDER_ROSLYN
+            previousKind == SyntaxKind.GuardKeyword ||
+#endif
             previousKind == SyntaxKind.ForKeyword || previousKind == SyntaxKind.ForEachKeyword || previousKind == SyntaxKind.CatchKeyword ||
             previousKind == SyntaxKind.UsingKeyword || previousKind == SyntaxKind.WhenKeyword || previousKind == SyntaxKind.LockKeyword ||
             previousKind == SyntaxKind.FixedKeyword))
@@ -615,6 +618,9 @@ internal sealed class SpacingFormattingRule : BaseFormattingRule
     private static bool IsControlFlowLikeKeywordStatementKind(SyntaxKind syntaxKind)
     {
         return syntaxKind is SyntaxKind.IfStatement or SyntaxKind.WhileStatement or SyntaxKind.SwitchStatement or
+#if !OLDER_ROSLYN
+            SyntaxKind.GuardStatement or
+#endif
             SyntaxKind.ForStatement or SyntaxKind.ForEachStatement or SyntaxKind.ForEachVariableStatement or
             SyntaxKind.DoStatement or
             SyntaxKind.CatchDeclaration or SyntaxKind.UsingStatement or SyntaxKind.LockStatement or

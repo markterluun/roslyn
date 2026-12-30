@@ -81,6 +81,7 @@ internal static class ClassificationHelpers
             case SyntaxKind.ForEachKeyword:
             case SyntaxKind.ForKeyword:
             case SyntaxKind.GotoKeyword:
+            case SyntaxKind.GuardKeyword:
             case SyntaxKind.IfKeyword:
             case SyntaxKind.InKeyword: // Include InKeyword as it can be part of an ForEachStatement
             case SyntaxKind.ReturnKeyword:
@@ -124,6 +125,7 @@ internal static class ClassificationHelpers
             case SyntaxKind.DefaultSwitchLabel:
             case SyntaxKind.ElseClause:
             case SyntaxKind.FinallyClause:
+            case SyntaxKind.GuardStatement:
             case SyntaxKind.IfStatement:
             case SyntaxKind.SwitchExpression:
             case SyntaxKind.SwitchSection:

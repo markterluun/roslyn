@@ -13,6 +13,27 @@ namespace Microsoft.CodeAnalysis.Editor.CSharp.UnitTests.Recommendations;
 public sealed class ElseKeywordRecommenderTests : KeywordRecommenderTests
 {
     [Fact]
+    public Task AfterGuardHeader()
+        => VerifyKeywordAsync(AddInsideMethod("guard (F(x)) /* reason */ $$"));
+
+    [Fact]
+    public Task NotAfterGuardBeforePreview()
+        => VerifyAbsenceAsync(AddInsideMethod("guard (x) $$"), CSharp15ParseOptions, CSharp15ScriptParseOptions);
+
+    [Theory]
+    [InlineData("guard(x); $$")]
+    [InlineData("@guard(x) $$")]
+    [InlineData("obj.guard(x) $$")]
+    [InlineData("var value = guard(x) $$")]
+    [InlineData("guard(x, y) $$")]
+    public Task NotAfterGuardInvocation(string text)
+        => VerifyAbsenceAsync(AddInsideMethod(text));
+
+    [Fact]
+    public Task AfterGuardInvocationInIf()
+        => VerifyKeywordAsync(AddInsideMethod("if (b) guard(x); $$"));
+
+    [Fact]
     public Task TestNotAtRoot_Interactive()
         => VerifyAbsenceAsync(SourceCodeKind.Script,
 @"$$");

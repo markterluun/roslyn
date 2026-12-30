@@ -10834,6 +10834,27 @@ public sealed class ActiveStatementTests : EditingTestBase
             Diagnostic(RudeEditKind.ActiveStatementUpdate, "G(a =>       2       )"));
     }
 
+    [Fact]
+    public void GuardStatement_ActiveCondition()
+    {
+        var source = """
+            class C
+            {
+                static bool B() <AS:0>{</AS:0> return false; }
+                static void M()
+                {
+                    <AS:1>guard (B())</AS:1> else return;
+                }
+            }
+            """;
+        var conditionEdit = source.Replace("guard (B())", "guard (!B())");
+        GetTopEdits(source, conditionEdit).VerifySemanticDiagnostics(GetActiveStatements(source, conditionEdit),
+            Diagnostic(RudeEditKind.ActiveStatementUpdate, "guard (!B())"));
+
+        var bodyEdit = source.Replace("else return;", "else throw new System.Exception();");
+        GetTopEdits(source, bodyEdit).VerifySemanticDiagnostics(GetActiveStatements(source, bodyEdit));
+    }
+
     [Fact, WorkItem("https://github.com/dotnet/roslyn/issues/1359")]
     public void Lambdas_LeafEdits_IfStatement()
     {

@@ -101,6 +101,7 @@ internal sealed class SyntaxComparer(
         LockStatement,
         WhileStatement,
         DoStatement,
+        GuardStatement,
         IfStatement,
         ElseClause,                        // tied to parent 
 
@@ -407,6 +408,9 @@ internal sealed class SyntaxComparer(
 
             case SyntaxKind.LockStatement:
                 return Label.LockStatement;
+
+            case SyntaxKind.GuardStatement:
+                return Label.GuardStatement;
 
             case SyntaxKind.IfStatement:
                 return Label.IfStatement;
@@ -876,6 +880,12 @@ internal sealed class SyntaxComparer(
                 distance = ComputeWeightedDistance(leftDo.Condition, leftDo.Statement, rightDo.Condition, rightDo.Statement);
                 return true;
 
+            case SyntaxKind.GuardStatement:
+                var leftGuard = (GuardStatementSyntax)leftNode;
+                var rightGuard = (GuardStatementSyntax)rightNode;
+                distance = ComputeWeightedDistance(leftGuard.Condition, leftGuard.Statement, rightGuard.Condition, rightGuard.Statement);
+                return true;
+
             case SyntaxKind.IfStatement:
                 var leftIf = (IfStatementSyntax)leftNode;
                 var rightIf = (IfStatementSyntax)rightNode;
@@ -1061,6 +1071,7 @@ internal sealed class SyntaxComparer(
 
         switch (leftBlock.Parent.Kind())
         {
+            case SyntaxKind.GuardStatement:
             case SyntaxKind.IfStatement:
             case SyntaxKind.ForEachStatement:
             case SyntaxKind.ForEachVariableStatement:

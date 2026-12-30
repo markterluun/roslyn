@@ -21,6 +21,35 @@ using static CSharpSyntaxTokens;
 public sealed class FormattingTests : CSharpFormattingTestBase
 {
     [Fact]
+    public Task GuardStatement()
+        => AssertFormatAsync("""
+            class C
+            {
+                void M()
+                {
+                    guard (b) else
+                        return;
+                    guard (c) else
+                    {
+                        return;
+                    }
+                    guard(b);
+                }
+            }
+            """, """
+            class C {
+            void M(){
+            guard( b )else
+            return;
+            guard(c)else{
+            return;
+            }
+            guard( b );
+            }
+            }
+            """);
+
+    [Fact]
     public async Task Format1()
         => await AssertFormatAsync("namespace A { }", "namespace A{}");
 

@@ -20,6 +20,22 @@ internal sealed class ElseKeywordRecommender() : AbstractSyntacticSingleKeywordR
 
         var token = context.TargetToken;
 
+        // Before 'else' is typed, a guard header parses as an invocation without a semicolon.
+        if (token.IsKind(SyntaxKind.CloseParenToken) &&
+            context.SyntaxTree.Options is CSharpParseOptions { LanguageVersion: LanguageVersion.Preview } &&
+            token.Parent is GuardStatementSyntax or ArgumentListSyntax
+            {
+                Arguments.Count: 1,
+                Parent: InvocationExpressionSyntax
+                {
+                    Expression: IdentifierNameSyntax { Identifier.Text: "guard" },
+                    Parent: ExpressionStatementSyntax { SemicolonToken.IsMissing: true },
+                },
+            })
+        {
+            return true;
+        }
+
         // We have to consider all ancestor if statements of the last token until we find a match for this 'else':
         // while (true)
         //     if (true)
