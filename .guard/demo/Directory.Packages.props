@@ -1,0 +1,3 @@
+<Project>
+  <!-- Stops the Roslyn repository's central package management from applying to the demo. -->
+</Project>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk" InitialTargets="CheckGuardCompilerPackage">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>preview</LangVersion>
+
+    <!-- Restore only uses the local feed. -->
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+
+  <!-- Written by ..\build-compiler-package.ps1 together with the package. -->
+  <Import Project="..\..\artifacts\guard-feed\GuardCompilerPackage.props" Condition="Exists('..\..\artifacts\guard-feed\GuardCompilerPackage.props')" />
+
+  <ItemGroup>
+    <!-- The SDK compiler doesn't recognize guard. This package contains one that does. -->
+    <PackageReference Include="Microsoft.Net.Compilers.Toolset" Version="$(GuardCompilerVersion)" PrivateAssets="all" />
+  </ItemGroup>
+
+  <Target Name="CheckGuardCompilerPackage">
+    <Error Condition="'$(GuardCompilerVersion)' == ''" Text="The guard compiler package has not been built. Run .guard\build-compiler-package.ps1 first." />
+  </Target>
+</Project>

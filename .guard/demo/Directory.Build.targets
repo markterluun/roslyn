@@ -1,0 +1,3 @@
+<Project>
+  <!-- Keeps the Roslyn repository's build infrastructure out of the demo, which builds like any other project that references the compiler package. -->
+</Project>
